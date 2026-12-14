@@ -121,6 +121,53 @@ return {
     end,
   },
   {
+    name = "scene tree falls back to vim.ui.select when telescope is unavailable",
+    run = function()
+      local prompt
+      local choices
+
+      h.clear_module("godotdev.scene_tree")
+      local scene_tree = require("godotdev.scene_tree")
+
+      with_temp_project(function(root)
+        local script = root .. "/scripts/player.gd"
+        local scene_a = root .. "/scenes/A.tscn"
+        local scene_b = root .. "/scenes/B.tscn"
+        vim.fn.mkdir(vim.fs.dirname(script), "p")
+        vim.fn.mkdir(vim.fs.dirname(scene_a), "p")
+        vim.fn.writefile({ "extends Node" }, script)
+        for _, scene in ipairs({ scene_a, scene_b }) do
+          vim.fn.writefile({
+            "[gd_scene format=3]",
+            '[ext_resource type="Script" path="res://scripts/player.gd" id="1"]',
+            '[node name="Main" type="Node2D"]',
+            'script = ExtResource("1")',
+          }, scene)
+        end
+
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_name(buf, script)
+        vim.api.nvim_set_current_buf(buf)
+
+        h.with_field(vim.ui, "select", function(items, opts, on_choice)
+          choices = items
+          prompt = opts.prompt
+          on_choice("res://scenes/B.tscn")
+        end, function()
+          local ok = scene_tree.open()
+          h.assert_truthy(ok)
+        end)
+
+        h.assert_equal(prompt, "Scenes using current script")
+        h.assert_equal(#choices, 2)
+        h.assert_equal(scene_tree._state.scene, "res://scenes/B.tscn")
+
+        pcall(vim.api.nvim_buf_delete, scene_tree._state.buffer, { force = true })
+        pcall(vim.api.nvim_buf_delete, buf, { force = true })
+      end)
+    end,
+  },
+  {
     name = "scene tree supports ascii icons and disabling icons",
     run = function()
       h.clear_module("godotdev.scene_tree")

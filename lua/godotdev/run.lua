@@ -112,8 +112,12 @@ end
 local function pick_scene_list(scenes, title)
   local telescope = telescope_modules()
   if not telescope then
-    vim.notify("Telescope is required for scene selection", vim.log.levels.ERROR)
-    return false
+    vim.ui.select(scenes, { prompt = title }, function(choice)
+      if choice then
+        M.run_scene(choice)
+      end
+    end)
+    return true
   end
 
   telescope.pickers
@@ -255,7 +259,7 @@ function M.setup(opts)
     vim.api.nvim_create_user_command("GodotRunScenePicker", function()
       M.pick_scene()
     end, {
-      desc = "Pick and run a Godot scene using Telescope",
+      desc = "Pick and run a Godot scene",
     })
   end
 end
