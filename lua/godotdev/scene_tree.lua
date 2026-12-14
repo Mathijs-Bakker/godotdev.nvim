@@ -678,8 +678,12 @@ end
 local function pick_scene_list(scenes, title, on_select)
   local telescope = telescope_modules()
   if not telescope then
-    vim.notify("Telescope is required for scene selection", vim.log.levels.ERROR)
-    return false
+    vim.ui.select(scenes, { prompt = title }, function(choice)
+      if choice then
+        on_select(choice)
+      end
+    end)
+    return true
   end
 
   telescope.pickers

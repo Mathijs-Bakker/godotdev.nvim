@@ -16,9 +16,11 @@ end
 
 return {
   {
-    name = "pick_scene warns when telescope is unavailable",
+    name = "pick_scene falls back to vim.ui.select when telescope is unavailable",
     run = function()
-      local notifications = {}
+      local called_scene
+      local prompt
+      local choices
 
       h.clear_module("godotdev.run")
       local run = require("godotdev.run")
@@ -32,17 +34,61 @@ return {
         vim.api.nvim_buf_set_name(buf, root .. "/scripts/player.gd")
         vim.api.nvim_set_current_buf(buf)
 
-        h.with_temp("notify", function(message, level)
-          table.insert(notifications, { message = message, level = level })
+        h.with_field(vim.ui, "select", function(items, opts, on_choice)
+          choices = items
+          prompt = opts.prompt
+          on_choice("res://scenes/Main.tscn")
         end, function()
-          local ok = run.pick_scene()
-          h.assert_falsy(ok)
+          h.with_field(run, "run_scene", function(scene_arg)
+            called_scene = scene_arg
+            return true
+          end, function()
+            local ok = run.pick_scene()
+            h.assert_truthy(ok)
+          end)
         end)
 
         pcall(vim.api.nvim_buf_delete, buf, { force = true })
       end)
 
-      h.assert_truthy(notifications[1].message:match("Telescope is required") ~= nil)
+      h.assert_equal(prompt, "Godot Scenes")
+      h.assert_equal(choices[1], "res://scenes/Main.tscn")
+      h.assert_equal(called_scene, "res://scenes/Main.tscn")
+    end,
+  },
+  {
+    name = "pick_scene does nothing when vim.ui.select is cancelled",
+    run = function()
+      local called_scene
+
+      h.clear_module("godotdev.run")
+      local run = require("godotdev.run")
+
+      with_temp_project(function(root)
+        local scene = root .. "/scenes/Main.tscn"
+        vim.fn.mkdir(vim.fs.dirname(scene), "p")
+        vim.fn.writefile({ "[gd_scene format=3]" }, scene)
+
+        local buf = vim.api.nvim_create_buf(false, true)
+        vim.api.nvim_buf_set_name(buf, root .. "/scripts/player.gd")
+        vim.api.nvim_set_current_buf(buf)
+
+        h.with_field(vim.ui, "select", function(_items, _opts, on_choice)
+          on_choice(nil)
+        end, function()
+          h.with_field(run, "run_scene", function(scene_arg)
+            called_scene = scene_arg
+            return true
+          end, function()
+            local ok = run.pick_scene()
+            h.assert_truthy(ok)
+          end)
+        end)
+
+        pcall(vim.api.nvim_buf_delete, buf, { force = true })
+      end)
+
+      h.assert_equal(called_scene, nil)
     end,
   },
   {

@@ -234,11 +234,10 @@ You can run the current Godot project or scene from Neovim without using DAP:
 Notes:
 - `:GodotRunProject` launches Godot for the current project root.
 - `:GodotRunCurrentScene` works from a `.tscn`, or from a `.gd` / `.cs` buffer when that script is attached to a scene in the current project.
-- If the current script is attached to multiple scenes, the command uses Telescope to let you choose one when Telescope is installed.
+- If the current script is attached to multiple scenes, the command uses Telescope or the built-in picker to let you choose one.
 - `:GodotRunScene {path}` accepts `res://...`, a project-relative path, or an absolute path inside the current project.
-- `:GodotRunScenePicker` uses Telescope to browse `.tscn` files in the current project and run the selected scene.
+- `:GodotRunScenePicker` uses Telescope or the built-in picker to browse `.tscn` files in the current project and run the selected scene.
 - These commands shell out to `godot_path`, which defaults to `godot` on your `PATH`.
-- `:GodotRunScenePicker` requires Telescope to be installed; the rest do not.
 
 Using multiple Godot versions ~
 
@@ -279,7 +278,7 @@ You can open a static scene tree pane for the current `.tscn`, or from a
 
 Notes:
 - `:GodotSceneTree` works from a `.tscn`, or from a `.gd` / `.cs` buffer when that script is attached to a scene in the current project.
-- If the current script is attached to multiple scenes, the command uses Telescope to let you choose one when Telescope is installed.
+- If the current script is attached to multiple scenes, the command uses Telescope or the built-in picker to let you choose one.
 - Configure pane placement with `scene_tree.buffer.position = "left" | "right"` and `scene_tree.buffer.size = 0.35`.
 - By default the pane uses Nerd Font glyphs. Set `scene_tree.icons = "ascii"` for a plain text fallback, `false` to disable icons, or provide a custom `types` table to override per-node icons.
 - Icon colors are applied to the icon glyph only. By default they follow the Godot categories in this plugin: `white`, `grey`, `blue`, `red`, `green`, `purple`, and `yellow`.
